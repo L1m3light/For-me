@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Секретный сайт 👀</title>
-    <script src="https://jsdelivr.net"></script>
     <style>
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -16,6 +15,7 @@
             min-height: 100vh;
             margin: 0;
             text-align: center;
+            overflow-x: hidden;
         }
         .card {
             background: #2f2f46;
@@ -25,6 +25,7 @@
             max-width: 420px;
             width: 90%;
             position: relative;
+            z-index: 2;
         }
         img { max-width: 220px; border-radius: 15px; margin-bottom: 15px; }
         h2 { margin-bottom: 20px; font-size: 22px; }
@@ -47,9 +48,20 @@
             25% { transform: translateX(-10px); }
             75% { transform: translateX(10px); }
         }
+        .confetti-piece {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            top: -10px;
+            z-index: 100;
+            animation: fall 2.5s linear forwards;
+        }
+        @keyframes fall {
+            to { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+        }
         #edit-btn {
             position: fixed; bottom: 15px; right: 15px;
-            background: rgba(255,255,255,0.15); font-size: 12px; padding: 8px 12px;
+            background: rgba(255,255,255,0.15); font-size: 12px; padding: 8px 12px; z-index: 10;
         }
         #editor {
             display: none; position: fixed; inset: 0; background: #181824;
@@ -131,6 +143,19 @@ let story = {
 <script>
 let historyLog = [];
 
+function launchConfetti() {
+    const colors = ['#ff4757', '#2ed573', '#1e90ff', '#ffa502', '#eccc68', '#ff6b81'];
+    for (let i = 0; i < 80; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti-piece';
+        el.style.left = Math.random() * 100 + 'vw';
+        el.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        el.style.animationDuration = (Math.random() * 1.5 + 1.5) + 's';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 3000);
+    }
+}
+
 function sendLog(questionText, answerText) {
     historyLog.push(`Вопрос: "${questionText}" -> Ответ: "${answerText}"`);
     if (!webhookUrl || !webhookUrl.startsWith("http")) return;
@@ -159,7 +184,7 @@ function goTo(stepId) {
         card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
     }
     if (step.confetti) {
-        confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+        launchConfetti();
     }
 
     const btnBox = document.getElementById('buttons');
@@ -226,21 +251,3 @@ function renderEditor() {
             <div style="margin-bottom:10px;">
                 <label><input type="checkbox" ${s.shake?'checked':''} onchange="story['${key}'].shake=this.checked">Тряска экрана</label>
                 <label><input type="checkbox" ${s.confetti?'checked':''} onchange="story['${key}'].confetti=this.checked">Салют</label>
-            </div>
-            <div>${optsHtml}</div>
-            <button class="small-btn" onclick="story['${key}'].options.push({text:'Новая кнопка',next:'start',runaway:false});renderEditor()">+ Добавить кнопку</button>
-        `;
-        list.appendChild(div);
-    });
-}
-
-function addStep() {
-    const id = 'step_' + Date.now();
-    story[id] = { title: 'Новый экран', text: 'Напиши текст', gif: '', shake: false, confetti: false, options: [] };
-    renderEditor();
-}
-
-function exportCode() {
-    const clone = document.documentElement.cloneNode(true);
-    clone.querySelector('#editor').remove();
-    clone.querySelector('#edit-btn').remove();
