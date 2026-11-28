@@ -1,253 +1,298 @@
 <!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Секретный сайт 👀</title>
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #1e1e2f 0%, #2a2a40 100%);
-            color: white;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            margin: 0;
-            text-align: center;
-            overflow-x: hidden;
-        }
-        .card {
-            background: #2f2f46;
-            padding: 30px;
-            border-radius: 20px;
-            box-shadow: 0 15px 35px rgba(0,0,0,0.4);
-            max-width: 420px;
-            width: 90%;
-            position: relative;
-            z-index: 2;
-        }
-        img { max-width: 220px; border-radius: 15px; margin-bottom: 15px; }
-        h2 { margin-bottom: 20px; font-size: 22px; }
-        .buttons { display: flex; flex-direction: column; gap: 12px; }
-        button {
-            padding: 14px 20px;
-            font-size: 16px;
-            border: none;
-            border-radius: 12px;
-            cursor: pointer;
-            background: #ff4757;
-            color: white;
-            font-weight: bold;
-            transition: 0.2s;
-        }
-        button:hover { background: #ff6b81; transform: scale(1.02); }
-        .shake { animation: shake 0.4s; }
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-10px); }
-            75% { transform: translateX(10px); }
-        }
-        .confetti-piece {
-            position: fixed;
-            width: 10px;
-            height: 10px;
-            top: -10px;
-            z-index: 100;
-            animation: fall 2.5s linear forwards;
-        }
-        @keyframes fall {
-            to { transform: translateY(105vh) rotate(720deg); opacity: 0; }
-        }
-        #edit-btn {
-            position: fixed; bottom: 15px; right: 15px;
-            background: rgba(255,255,255,0.15); font-size: 12px; padding: 8px 12px; z-index: 10;
-        }
-        #editor {
-            display: none; position: fixed; inset: 0; background: #181824;
-            overflow-y: auto; padding: 20px; z-index: 999; text-align: left;
-        }
-        .ed-box { max-width: 600px; margin: 0 auto; }
-        .step-block { background: #252538; padding: 15px; border-radius: 12px; margin-bottom: 15px; border: 1px solid #3f3f5f; }
-        input, select {
-            width: 100%; padding: 8px; margin: 5px 0 10px; border-radius: 6px;
-            border: 1px solid #555; background: #181824; color: white; box-sizing: border-box;
-        }
-        .opt-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; background: #1e1e2f; padding: 8px; border-radius: 8px; }
-        .small-btn { padding: 6px 10px; font-size: 13px; background: #3742fa; }
-        .del-btn { background: #ff4757; padding: 6px 10px; font-size: 13px; }
-        label { font-size: 13px; color: #ccc; display: inline-flex; align-items: center; gap: 5px; margin-right: 15px; cursor: pointer; }
-        label input { width: auto; margin: 0; }
-    </style>
+<html lang="ru"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Для Насти</title>
+<style>
+  body { font-family: sans-serif; background: #1e1e2f; color: #fff; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; text-align: center; }
+  .card { background: #2f2f46; padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); max-width: 400px; width: 90%; }
+  img { max-width: 220px; border-radius: 15px; margin-bottom: 15px; }
+  h2 { margin-bottom: 20px; font-size: 22px; }
+  .buttons { display: flex; flex-direction: column; gap: 12px; }
+  button { padding: 14px 20px; font-size: 16px; border: none; border-radius: 12px; cursor: pointer; background: #ff4757; color: #fff; font-weight: bold; }
+  button:hover { background: #ff6b81; }
+  .shake { animation: shake 0.4s; }
+  @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+  .confetti { position: fixed; width: 10px; height: 10px; top: -10px; z-index: 100; animation: fall 2.5s linear forwards; }
+  @keyframes fall { to { transform: translateY(105vh) rotate(720deg); opacity: 0; } }
+  #edit-btn { position: fixed; bottom: 15px; right: 15px; background: #444; font-size: 13px; padding: 8px 14px; }
+  #editor { display: none; position: fixed; inset: 0; background: #181824; overflow-y: auto; padding: 20px; z-index: 999; text-align: left; }
+  .ed-box { max-width: 600px; margin: 0 auto; }
+  .step-block { background: #252538; padding: 15px; border-radius: 12px; margin-bottom: 15px; border: 1px solid #3f3f5f; }
+  input, select { width: 100%; padding: 8px; margin: 5px 0 10px; border-radius: 6px; border: 1px solid #555; background: #181824; color: #fff; box-sizing: border-box; }
+  .opt-row { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; background: #1e1e2f; padding: 8px; border-radius: 8px; flex-wrap: wrap; }
+  .small-btn { padding: 6px 10px; font-size: 13px; background: #3742fa; }
+  .del-btn { background: #ff4757; padding: 6px 10px; font-size: 13px; }
+  label { font-size: 13px; color: #ccc; display: inline-flex; align-items: center; gap: 5px; margin-right: 12px; cursor: pointer; }
+  label input { width: auto; margin: 0; }
+</style>
 </head>
 <body>
 
 <div class="card" id="card">
-    <img id="gif" src="" style="display:none;">
-    <h2 id="question"></h2>
-    <div class="buttons" id="buttons"></div>
+  <img id="gif" src="" style="display:none;">
+  <h2 id="question">Напиши тут свой первый вопрос!</h2>
+  <div class="buttons" id="buttons"><button>Вариант 1</button><button>Вариант 2</button></div>
 </div>
 
-<button id="edit-btn" onclick="openEditor()">🛠 Редактор</button>
 
-<div id="editor">
-    <div class="ed-box">
-        <h2>Визуальный редактор квеста</h2>
-        <div class="step-block" style="border-color: #2ed573;">
-            <strong>📩 Ссылка для ответов (уже вставлена твоя!)</strong>
-            <input id="webhook-input" value="https://formspree.io" onchange="webhookUrl=this.value">
-        </div>
-        <div id="steps-list"></div>
-        <button class="small-btn" onclick="addStep()">+ Добавить новый экран</button>
-        <hr style="border-color:#333; margin:20px 0;">
-        <button style="background:#2ed573; width:100%;" onclick="exportCode()">📋 Скопировать готовый код для GitHub</button>
-        <button style="background:#57606f; width:100%; margin-top:10px;" onclick="closeEditor()">Закрыть и посмотреть</button>
-    </div>
-</div>
+
+
 
 <script id="story-data">
-let webhookUrl = "https://formspree.io";
-let story = {
-    start: {
-        title: "Стартовый экран",
-        text: "Напиши тут свой первый вопрос!",
-        gif: "",
-        shake: false,
-        confetti: false,
-        options: [
-            { text: "Вариант 1", next: "step2", runaway: false },
-            { text: "Вариант 2", next: "step3", runaway: false }
-        ]
-    },
-    step2: {
-        title: "Экран 2",
-        text: "Текст для первого варианта",
-        gif: "",
-        shake: false,
-        confetti: true,
-        options: []
-    },
-    step3: {
-        title: "Экран 3",
-        text: "Текст для второго варианта",
-        gif: "",
-        shake: true,
-        confetti: false,
-        options: [
-            { text: "Попробовать нажать", next: "step2", runaway: true }
-        ]
-    }
+var webhookUrl = "https://formspree.io/f/xeagwalg";
+var story = {
+  "start": {
+    "title": "Экран 1",
+    "text": "Настя ,Анастасия, Анастейша, привет) голова прошла?",
+    "gif": "",
+    "shake": false,
+    "confetti": false,
+    "options": [
+      {
+        "text": "да",
+        "next": "step2",
+        "runaway": false
+      },
+      {
+        "text": "нет(",
+        "next": "step2",
+        "runaway": false
+      }
+    ]
+  },
+  "step2": {
+    "title": "Экран 2",
+    "text": "Я хотел сделать, что-то прикольное и решил сделать это... Прикольно?",
+    "gif": "",
+    "shake": false,
+    "confetti": false,
+    "options": [
+      {
+        "text": "да ",
+        "next": "step_1795852009116",
+        "runaway": false
+      },
+      {
+        "text": "нет, хуйня ебаная",
+        "next": "step_1795852009116",
+        "runaway": false
+      }
+    ]
+  },
+  "step3": {
+    "title": "э3",
+    "text": "Я короче спросить хотел ты в дбд пойдешь?",
+    "gif": "",
+    "shake": false,
+    "confetti": false,
+    "options": [
+      {
+        "text": "мб",
+        "next": "step_1795848959067",
+        "runaway": false
+      },
+      {
+        "text": "да",
+        "next": "step_1795848959067",
+        "runaway": false
+      },
+      {
+        "text": "нет, only GTA",
+        "next": "step_1795848959067",
+        "runaway": false
+      }
+    ]
+  },
+  "step_1795848958321": {
+    "title": "э4",
+    "text": "Хуйня значит, хм.... Ладно продолжим",
+    "gif": "",
+    "shake": false,
+    "confetti": false,
+    "options": [
+      {
+        "text": "ПРОДОЛЖИТЬ",
+        "next": "step_1795848959067",
+        "runaway": false
+      }
+    ]
+  },
+  "step_1795848959067": {
+    "title": "э5",
+    "text": "Ну это ладно, а кс пойдешь?)",
+    "gif": "",
+    "shake": true,
+    "confetti": false,
+    "options": [
+      {
+        "text": "нет",
+        "next": "step_1795848959791",
+        "runaway": false
+      },
+      {
+        "text": "нет иди нахуй)",
+        "next": "step_1795848959791",
+        "runaway": false
+      },
+      {
+        "text": "кнш пойду",
+        "next": "step_1795848959791",
+        "runaway": true
+      },
+      {
+        "text": "газ",
+        "next": "step_1795848959791",
+        "runaway": false
+      }
+    ]
+  },
+  "step_1795848959791": {
+    "title": "э6",
+    "text": "Ладно вообще если бы у меня было больше мозгов я бы составил, что-то гениальное но я еблан и приходится так двигаться",
+    "gif": "",
+    "shake": false,
+    "confetti": false,
+    "options": [
+      {
+        "text": "ПЕРЕЙТИ К ЗАКЛЮЧИТЕЛЬНЫМ ЭТАПАМ",
+        "next": "step_1795848960493",
+        "runaway": false
+      }
+    ]
+  },
+  "step_1795848960493": {
+    "title": "э7",
+    "text": "И последнее, что я оч хотел спросить. Тиктоки кидать мне буш?",
+    "gif": "",
+    "shake": false,
+    "confetti": false,
+    "options": [
+      {
+        "text": "да буду буду",
+        "next": "step_1795848961441",
+        "runaway": false
+      },
+      {
+        "text": "нет иди нахуй",
+        "next": "step_1795848961441",
+        "runaway": false
+      }
+    ]
+  },
+  "step_1795848961441": {
+    "title": "э8",
+    "text": "Спасибо за участие и ваше потраченное время. Мы проведём анализ и выведем все данные",
+    "gif": "",
+    "shake": false,
+    "confetti": false,
+    "options": []
+  },
+  "step_1795852009116": {
+    "title": "э10",
+    "text": "Еще я спросить хотел, можно тебе вопрос задать?",
+    "gif": "",
+    "shake": false,
+    "confetti": false,
+    "options": [
+      {
+        "text": "можно",
+        "next": "step3",
+        "runaway": false
+      },
+      {
+        "text": "можешь не спрашивать,задавай ",
+        "next": "step3",
+        "runaway": false
+      },
+      {
+        "text": "нельзя",
+        "next": "step3",
+        "runaway": true
+      }
+    ]
+  }
 };
 </script>
 
 <script>
-let historyLog = [];
-
+var historyLog = [];
 function launchConfetti() {
-    const colors = ['#ff4757', '#2ed573', '#1e90ff', '#ffa502', '#eccc68', '#ff6b81'];
-    for (let i = 0; i < 80; i++) {
-        const el = document.createElement('div');
-        el.className = 'confetti-piece';
-        el.style.left = Math.random() * 100 + 'vw';
-        el.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
-        el.style.animationDuration = (Math.random() * 1.5 + 1.5) + 's';
-        document.body.appendChild(el);
-        setTimeout(() => el.remove(), 3000);
+  var c = ['#ff4757', '#2ed573', '#1e90ff', '#ffa502', '#eccc68'];
+  for (var i = 0; i !== 60; i++) {
+    var el = document.createElement('div');
+    el.className = 'confetti';
+    el.style.left = Math.random() * 100 + 'vw';
+    el.style.backgroundColor = c[Math.floor(Math.random() * c.length)];
+    el.style.animationDuration = (Math.random() * 1.5 + 1.5) + 's';
+    document.body.appendChild(el);
+    setTimeout(function(n) { n.remove(); }, 3000, el);
+  }
+}
+function sendLog(q, a) {
+  historyLog.push(q + ' -> ' + a);
+  if (!webhookUrl || webhookUrl.indexOf('http') !== 0) return;
+  fetch(webhookUrl, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify({ Выбор: a, Вопрос: q, История: historyLog.join(' | ') }) }).catch(function() {});
+}
+function goTo(id) {
+  var s = story[id];
+  if (!s) return;
+  var card = document.getElementById('card'), gif = document.getElementById('gif');
+  document.getElementById('question').innerText = s.text;
+  gif.style.display = s.gif ? 'inline-block' : 'none';
+  if (s.gif) gif.src = s.gif;
+  if (s.shake) { card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); }
+  if (s.confetti) launchConfetti();
+  var box = document.getElementById('buttons');
+  box.innerHTML = '';
+  s.options.forEach(function(o) {
+    var b = document.createElement('button');
+    b.innerText = o.text;
+    if (o.runaway) {
+      b.onmouseover = b.ontouchstart = function() {
+        sendLog(s.text, o.text + ' (убежала)');
+        b.style.position = 'fixed';
+        b.style.left = Math.random() * (window.innerWidth - 150) + 'px';
+        b.style.top = Math.random() * (window.innerHeight - 50) + 'px';
+      };
+    } else {
+      b.onclick = function() { sendLog(s.text, o.text); goTo(o.next); };
     }
+    box.appendChild(b);
+  });
 }
-
-function sendLog(questionText, answerText) {
-    historyLog.push(`Вопрос: "${questionText}" -> Ответ: "${answerText}"`);
-    if (!webhookUrl || !webhookUrl.startsWith("http")) return;
-    fetch(webhookUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Accept": "application/json" },
-        body: JSON.stringify({
-            Выбор: answerText,
-            На_экране: questionText,
-            Вся_история_кликов: historyLog.join(" | ")
-        })
-    }).catch(() => {});
-}
-
-function goTo(stepId) {
-    const step = story[stepId];
-    if (!step) return;
-    const card = document.getElementById('card');
-    const gifEl = document.getElementById('gif');
-
-    document.getElementById('question').innerText = step.text;
-    if (step.gif) { gifEl.src = step.gif; gifEl.style.display = 'inline-block'; }
-    else { gifEl.style.display = 'none'; }
-
-    if (step.shake) {
-        card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
-    }
-    if (step.confetti) {
-        launchConfetti();
-    }
-
-    const btnBox = document.getElementById('buttons');
-    btnBox.innerHTML = '';
-    step.options.forEach(opt => {
-        const btn = document.createElement('button');
-        btn.innerText = opt.text;
-        if (opt.runaway) {
-            btn.onmouseover = btn.ontouchstart = function() {
-                sendLog(step.text, opt.text + " (пыталась нажать убегающую)");
-                btn.style.position = 'fixed';
-                btn.style.left = Math.random() * (window.innerWidth - 150) + 'px';
-                btn.style.top = Math.random() * (window.innerHeight - 50) + 'px';
-            };
-        } else {
-            btn.onclick = () => {
-                sendLog(step.text, opt.text);
-                goTo(opt.next);
-            };
-        }
-        btnBox.appendChild(btn);
-    });
-}
-
-function openEditor() {
-    document.getElementById('webhook-input').value = webhookUrl;
-    renderEditor();
-    document.getElementById('editor').style.display = 'block';
-}
-function closeEditor() {
-    document.getElementById('editor').style.display = 'none';
-    goTo('start');
-}
-
 function renderEditor() {
-    const list = document.getElementById('steps-list');
-    list.innerHTML = '';
-    const keys = Object.keys(story);
+  var list = document.getElementById('steps-list');
+  list.innerHTML = '';
+  var keys = Object.keys(story);
+  keys.forEach(function(key) {
+    var s = story[key], div = document.createElement('div');
+    div.className = 'step-block';
+    div.innerHTML = '<strong>' + s.title + '</strong>' + (key !== 'start' ? ' <button class="del-btn" data-del="' + key + '">Удалить</button>' : '') +
+      '<input placeholder="Название" value="' + s.title + '" data-f="title" data-k="' + key + '">' +
+      '<input placeholder="Вопрос" value="' + s.text + '" data-f="text" data-k="' + key + '">' +
+      '<input placeholder="Ссылка на гифку" value="' + s.gif + '" data-f="gif" data-k="' + key + '">' +
+      '<div><label><input type="checkbox" ' + (s.shake ? 'checked' : '') + ' data-c="shake" data-k="' + key + '"> Тряска</label>' +
+      '<label><input type="checkbox" ' + (s.confetti ? 'checked' : '') + ' data-c="confetti" data-k="' + key + '"> Салют</label></div>';
+    s.options.forEach(function(o, idx) {
+      var opts = keys.map(function(tk) { return '<option value="' + tk + '"' + (o.next === tk ? ' selected' : '') + '>На: ' + story[tk].title + '</option>'; }).join('');
+      var r = document.createElement('div');
+      r.className = 'opt-row';
+      r.innerHTML = '<input placeholder="Кнопка" value="' + o.text + '" data-ok="' + key + '" data-oi="' + idx + '" data-of="text">' +
+        '<select data-ok="' + key + '" data-oi="' + idx + '" data-of="next">' + opts + '</select>' +
+        '<label><input type="checkbox" ' + (o.runaway ? 'checked' : '') + ' data-oc="' + key + '" data-oi="' + idx + '"> Убегает</label>' +
+        '<button class="del-btn" data-odel="' + key + '" data-oi="' + idx + '">X</button>';
+      div.appendChild(r);
+    });
+    var ab = document.createElement('button');
+    ab.className = 'small-btn'; ab.innerText = '+ Кнопка'; ab.setAttribute('data-addb', key);
+    div.appendChild(ab);
+    list.appendChild(div);
+  });
+}
 
-    keys.forEach(key => {
-        const s = story[key];
-        const div = document.createElement('div');
-        div.className = 'step-block';
-        
-        let optsHtml = s.options.map((o, idx) => `
-            <div class="opt-row">
-                <input placeholder="Текст кнопки" value="${o.text}" onchange="story['${key}'].options[${idx}].text=this.value">
-                <select onchange="story['${key}'].options[${idx}].next=this.value">
-                    ${keys.map(k => `<option value="${k}" ${o.next===k?'selected':''}>Ведет на: ${story[k].title}</option>`).join('')}
-                </select>
-                <label><input type="checkbox" ${o.runaway?'checked':''} onchange="story['${key}'].options[${idx}].runaway=this.checked">Убегает</label>
-                <button class="del-btn" onclick="story['${key}'].options.splice(${idx},1);renderEditor()">X</button>
-            </div>
-        `).join('');
+goTo('start');
+</script>
 
-        div.innerHTML = `
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-                <strong>${s.title}</strong>
-                ${key !== 'start' ? `<button class="del-btn" onclick="delete story['${key}'];renderEditor()">Удалить экран</button>` : ''}
-            </div>
-            <input placeholder="Название экрана (для тебя)" value="${s.title}" onchange="story['${key}'].title=this.value;renderEditor()">
-            <input placeholder="Текст вопроса на экране" value="${s.text}" onchange="story['${key}'].text=this.value">
-            <input placeholder="Ссылка на картинку или гифку (необязательно)" value="${s.gif}" onchange="story['${key}'].gif=this.value">
-            <div style="margin-bottom:10px;">
-                <label><input type="checkbox" ${s.shake?'checked':''} onchange="story['${key}'].shake=this.checked">Тряска экрана</label>
-                <label><input type="checkbox" ${s.confetti?'checked':''} onchange="story['${key}'].confetti=this.checked">Салют</label>
+
+</body></html>
