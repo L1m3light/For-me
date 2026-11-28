@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Секретный сайт 👀</title>
+    <script src="https://jsdelivr.net"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e1e2f 0%, #2a2a40 100%);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            text-align: center;
+        }
+        .card {
+            background: #2f2f46;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+            max-width: 420px;
+            width: 90%;
+            position: relative;
+        }
+        img { max-width: 220px; border-radius: 15px; margin-bottom: 15px; }
+        h2 { margin-bottom: 20px; font-size: 22px; }
+        .buttons { display: flex; flex-direction: column; gap: 12px; }
+        button {
+            padding: 14px 20px;
+            font-size: 16px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            background: #ff4757;
+            color: white;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+        button:hover { background: #ff6b81; transform: scale(1.02); }
+        .shake { animation: shake 0.4s; }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        #edit-btn {
+            position: fixed; bottom: 15px; right: 15px;
+            background: rgba(255,255,255,0.15); font-size: 12px; padding: 8px 12px;
+        }
+        #editor {
+            display: none; position: fixed; inset: 0; background: #181824;
+            overflow-y: auto; padding: 20px; z-index: 999; text-align: left;
+        }
+        .ed-box { max-width: 600px; margin: 0 auto; }
+        .step-block { background: #252538; padding: 15px; border-radius: 12px; margin-bottom: 15px; border: 1px solid #3f3f5f; }
+        input, select {
+            width: 100%; padding: 8px; margin: 5px 0 10px; border-radius: 6px;
+            border: 1px solid #555; background: #181824; color: white; box-sizing: border-box;
+        }
+        .opt-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; background: #1e1e2f; padding: 8px; border-radius: 8px; }
+        .small-btn { padding: 6px 10px; font-size: 13px; background: #3742fa; }
+        .del-btn { background: #ff4757; padding: 6px 10px; font-size: 13px; }
+        label { font-size: 13px; color: #ccc; display: inline-flex; align-items: center; gap: 5px; margin-right: 15px; cursor: pointer; }
+        label input { width: auto; margin: 0; }
+    </style>
+</head>
+<body>
+
+<div class="card" id="card">
+    <img id="gif" src="" style="display:none;">
+    <h2 id="question"></h2>
+    <div class="buttons" id="buttons"></div>
+</div>
+
+<button id="edit-btn" onclick="openEditor()">🛠 Редактор</button>
+
+<div id="editor">
+    <div class="ed-box">
+        <h2>Визуальный редактор квеста</h2>
+        <div class="step-block" style="border-color: #2ed573;">
+            <strong>📩 Ссылка для ответов (уже вставлена твоя!)</strong>
+            <input id="webhook-input" value="https://formspree.io" onchange="webhookUrl=this.value">
+        </div>
+        <div id="steps-list"></div>
+        <button class="small-btn" onclick="addStep()">+ Добавить новый экран</button>
+        <hr style="border-color:#333; margin:20px 0;">
+        <button style="background:#2ed573; width:100%;" onclick="exportCode()">📋 Скопировать готовый код для GitHub</button>
+        <button style="background:#57606f; width:100%; margin-top:10px;" onclick="closeEditor()">Закрыть и посмотреть</button>
+    </div>
+</div>
+
+<script id="story-data">
+let webhookUrl = "https://formspree.io";
+let story = {
+    start: {
+        title: "Стартовый экран",
+        text: "Напиши тут свой первый вопрос!",
+        gif: "",
+        shake: false,
+        confetti: false,
+        options: [
+            { text: "Вариант 1", next: "step2", runaway: false },
+            { text: "Вариант 2", next: "step3", runaway: false }
+        ]
+    },
+    step2: {
+        title: "Экран 2",
+        text: "Текст для первого варианта",
+        gif: "",
+        shake: false,
+        confetti: true,
+        options: []
+    },
+    step3: {
+        title: "Экран 3",
+        text: "Текст для второго варианта",
+        gif: "",
+        shake: true,
+        confetti: false,
+        options: [
+            { text: "Попробовать нажать", next: "step2", runaway: true }
+        ]
+    }
+};
+</script>
+
+<script>
+let historyLog = [];
+
+function sendLog(questionText, answerText) {
+    historyLog.push(`Вопрос: "${questionText}" -> Ответ: "${answerText}"`);
+    if (!webhookUrl || !webhookUrl.startsWith("http")) return;
+    fetch(webhookUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({
+            Выбор: answerText,
+            На_экране: questionText,
+            Вся_история_кликов: historyLog.join(" | ")
+        })
+    }).catch(() => {});
+}
+
+function goTo(stepId) {
+    const step = story[stepId];
+    if (!step) return;
+    const card = document.getElementById('card');
+    const gifEl = document.getElementById('gif');
+
+    document.getElementById('question').innerText = step.text;
+    if (step.gif) { gifEl.src = step.gif; gifEl.style.display = 'inline-block'; }
+    else { gifEl.style.display = 'none'; }
+
+    if (step.shake) {
+        card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+    }
+    if (step.confetti) {
+        confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+    }
+
+    const btnBox = document.getElementById('buttons');
+    btnBox.innerHTML = '';
+    step.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.innerText = opt.text;
+        if (opt.runaway) {
+            btn.onmouseover = btn.ontouchstart = function() {
+                sendLog(step.text, opt.text + " (пыталась нажать убегающую)");
+                btn.style.position = 'fixed';
+                btn.style.left = Math.random() * (window.innerWidth - 150) + 'px';
+                btn.style.top = Math.random() * (window.innerHeight - 50) + 'px';
+            };
+        } else {
+            btn.onclick = () => {
+                sendLog(step.text, opt.text);
+                goTo(opt.next);
+            };
+        }
+        btnBox.appendChild(btn);
+    });
+}
+
+function openEditor() {
+    document.getElementById('webhook-input').value = webhookUrl;
+    renderEditor();
+    document.getElementById('editor').style.display = 'block';
+}
+function closeEditor() {
+    document.getElementById('editor').style.display = 'none';
+    goTo('start');
+}
+
+function renderEditor() {
+    const list = document.getElementById('steps-list');
+    list.innerHTML = '';
+    const keys = Object.keys(story);
+
+    keys.forEach(key => {
+        const s = story[key];
+        const div = document.createElement('div');
+        div.className = 'step-block';
+        
+        let optsHtml = s.options.map((o, idx) => `
+            <div class="opt-row">
+                <input placeholder="Текст кнопки" value="${o.text}" onchange="story['${key}'].options[${idx}].text=this.value">
+                <select onchange="story['${key}'].options[${idx}].next=this.value">
+                    ${keys.map(k => `<option value="${k}" ${o.next===k?'selected':''}>Ведет на: ${story[k].title}</option>`).join('')}
+                </select>
+                <label><input type="checkbox" ${o.runaway?'checked':''} onchange="story['${key}'].options[${idx}].runaway=this.checked">Убегает</label>
+                <button class="del-btn" onclick="story['${key}'].options.splice(${idx},1);renderEditor()">X</button>
+            </div>
+        `).join('');
+
+        div.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong>${s.title}</strong>
+                ${key !== 'start' ? `<button class="del-btn" onclick="delete story['${key}'];renderEditor()">Удалить экран</button>` : ''}
+            </div>
+            <input placeholder="Название экрана (для тебя)" value="${s.title}" onchange="story['${key}'].title=this.value;renderEditor()">
+            <input placeholder="Текст вопроса на экране" value="${s.text}" onchange="story['${key}'].text=this.value">
+            <input placeholder="Ссылка на картинку или гифку (необязательно)" value="${s.gif}" onchange="story['${key}'].gif=this.value">
+            <div style="margin-bottom:10px;">
+                <label><input type="checkbox" ${s.shake?'checked':''} onchange="story['${key}'].shake=this.checked">Тряска экрана</label>
+                <label><input type="checkbox" ${s.confetti?'checked':''} onchange="story['${key}'].confetti=this.checked">Салют</label>
+            </div>
+            <div>${optsHtml}</div>
+            <button class="small-btn" onclick="story['${key}'].options.push({text:'Новая кнопка',next:'start',runaway:false});renderEditor()">+ Добавить кнопку</button>
+        `;
+        list.appendChild(div);
+    });
+}
+
+function addStep() {
+    const id = 'step_' + Date.now();
+    story[id] = { title: 'Новый экран', text: 'Напиши текст', gif: '', shake: false, confetti: false, options: [] };
+    renderEditor();
+}
+
+function exportCode() {
+    const clone = document.documentElement.cloneNode(true);
+    clone.querySelector('#editor').remove();
+    clone.querySelector('#edit-btn').remove();
