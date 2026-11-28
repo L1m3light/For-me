@@ -40,7 +40,7 @@
 
 
 <script id="story-data">
-var webhookUrl = "https://formspree.io/f/xeagwalg";
+var accessKey = "acf6cfa4-55ef-4990-8160-02ef0a7b079c";
 var story = {
   "start": {
     "title": "Экран 1",
@@ -217,6 +217,7 @@ var story = {
 
 <script>
 var historyLog = [];
+
 function launchConfetti() {
   var c = ['#ff4757', '#2ed573', '#1e90ff', '#ffa502', '#eccc68'];
   for (var i = 0; i !== 60; i++) {
@@ -229,11 +230,23 @@ function launchConfetti() {
     setTimeout(function(n) { n.remove(); }, 3000, el);
   }
 }
+
 function sendLog(q, a) {
   historyLog.push(q + ' -> ' + a);
-  if (!webhookUrl || webhookUrl.indexOf('http') !== 0) return;
-  fetch(webhookUrl, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify({ Выбор: a, Вопрос: q, История: historyLog.join(' | ') }) }).catch(function() {});
+  if (!accessKey) return;
+  fetch("https://api.web3forms.com/submit", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Accept": "application/json" },
+    body: JSON.stringify({
+      access_key: accessKey,
+      subject: "Ответ Насти: " + a,
+      Выбор: a,
+      Вопрос: q,
+      История: historyLog.join(" | ")
+    })
+  }).catch(function() {});
 }
+
 function goTo(id) {
   var s = story[id];
   if (!s) return;
@@ -243,6 +256,7 @@ function goTo(id) {
   if (s.gif) gif.src = s.gif;
   if (s.shake) { card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); }
   if (s.confetti) launchConfetti();
+
   var box = document.getElementById('buttons');
   box.innerHTML = '';
   s.options.forEach(function(o) {
@@ -250,44 +264,18 @@ function goTo(id) {
     b.innerText = o.text;
     if (o.runaway) {
       b.onmouseover = b.ontouchstart = function() {
-        sendLog(s.text, o.text + ' (убежала)');
+        sendLog(s.text, o.text + ' (пыталась нажать)');
         b.style.position = 'fixed';
         b.style.left = Math.random() * (window.innerWidth - 150) + 'px';
         b.style.top = Math.random() * (window.innerHeight - 50) + 'px';
       };
     } else {
-      b.onclick = function() { sendLog(s.text, o.text); goTo(o.next); };
+      b.onclick = function() {
+        sendLog(s.text, o.text);
+        goTo(o.next);
+      };
     }
     box.appendChild(b);
-  });
-}
-function renderEditor() {
-  var list = document.getElementById('steps-list');
-  list.innerHTML = '';
-  var keys = Object.keys(story);
-  keys.forEach(function(key) {
-    var s = story[key], div = document.createElement('div');
-    div.className = 'step-block';
-    div.innerHTML = '<strong>' + s.title + '</strong>' + (key !== 'start' ? ' <button class="del-btn" data-del="' + key + '">Удалить</button>' : '') +
-      '<input placeholder="Название" value="' + s.title + '" data-f="title" data-k="' + key + '">' +
-      '<input placeholder="Вопрос" value="' + s.text + '" data-f="text" data-k="' + key + '">' +
-      '<input placeholder="Ссылка на гифку" value="' + s.gif + '" data-f="gif" data-k="' + key + '">' +
-      '<div><label><input type="checkbox" ' + (s.shake ? 'checked' : '') + ' data-c="shake" data-k="' + key + '"> Тряска</label>' +
-      '<label><input type="checkbox" ' + (s.confetti ? 'checked' : '') + ' data-c="confetti" data-k="' + key + '"> Салют</label></div>';
-    s.options.forEach(function(o, idx) {
-      var opts = keys.map(function(tk) { return '<option value="' + tk + '"' + (o.next === tk ? ' selected' : '') + '>На: ' + story[tk].title + '</option>'; }).join('');
-      var r = document.createElement('div');
-      r.className = 'opt-row';
-      r.innerHTML = '<input placeholder="Кнопка" value="' + o.text + '" data-ok="' + key + '" data-oi="' + idx + '" data-of="text">' +
-        '<select data-ok="' + key + '" data-oi="' + idx + '" data-of="next">' + opts + '</select>' +
-        '<label><input type="checkbox" ' + (o.runaway ? 'checked' : '') + ' data-oc="' + key + '" data-oi="' + idx + '"> Убегает</label>' +
-        '<button class="del-btn" data-odel="' + key + '" data-oi="' + idx + '">X</button>';
-      div.appendChild(r);
-    });
-    var ab = document.createElement('button');
-    ab.className = 'small-btn'; ab.innerText = '+ Кнопка'; ab.setAttribute('data-addb', key);
-    div.appendChild(ab);
-    list.appendChild(div);
   });
 }
 
